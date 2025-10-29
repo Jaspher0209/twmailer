@@ -1,6 +1,7 @@
 #include <iostream>
 #include "clientSocket.hpp"
 #include "mail_send.hpp"
+#include "mail_list.hpp"
 
 using namespace std;
 
@@ -49,7 +50,6 @@ int main(int argc, char *argv[])
             recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);               //receive server response
             
             cout << "Server response: " << serverBuffer << endl;
-
             memset(serverBuffer, 0, sizeof(serverBuffer));
         }
 
@@ -64,9 +64,49 @@ int main(int argc, char *argv[])
             getline(cin, username);
             send(clientSocketFD, username.c_str(), username.length(), 0); 
             
+            vector<string> mailSubjects = recvVector(clientSocketFD);
+            int mailCount = mailSubjects.size();
+            cout << "Mails for " << username << " (You have " << mailCount << " mails):" << endl;
+            
+            int counter = 0;
+            for(auto& subject : mailSubjects){
+                cout << "(" << counter+1 << ") " << subject << "\n\n";
+                counter++;
+            }
             //receive mail subjects from server
             //todo: handle multiple subjects properly (receiving a vector of strings)
             memset(serverBuffer, 0, sizeof(serverBuffer));
+        }
+
+        //incomplete
+        if(message == "READ")
+        {
+            string username;
+            //receive prompt from server
+            recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);               //receive server response            
+            cout << "Server response: " << serverBuffer << endl;
+
+            //enter username to read mails for
+            getline(cin, username);
+            send(clientSocketFD, username.c_str(), username.length(), 0); 
+
+            //receive mail contents from server
+            vector<string> mailContents = recvVector(clientSocketFD);
+            int mailCount = mailContents.size();
+            cout << "Mails for " << username << " (You have " << mailCount << " mails):" << endl;
+            
+            int counter = 0;
+            for(auto& content : mailContents){
+                cout << "----- Mail (" << counter+1 << ") -----\n";
+                cout << content << "\n";
+                cout << "---------------------\n\n";
+                counter++;
+            }
+            memset(serverBuffer, 0, sizeof(serverBuffer));
+        }
+
+        if(message == "DELETE"){
+            cout << "In development.." << endl;
         }
 
         // quitting client

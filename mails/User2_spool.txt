@@ -1,0 +1,6 @@
+FROM: User1
+TO: User2
+SUBJECT: Test2
+-MESSAGE-
+Test MEssage
+---

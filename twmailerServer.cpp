@@ -3,6 +3,7 @@
 #include "mail_send.hpp"
 #include "mail_spoolAppender.hpp"
 #include "mail_spoolReader.hpp"
+#include "mail_list.hpp"
 
 using namespace std;
 
@@ -94,15 +95,37 @@ int main(int argc, char *argv[])
             MailReader mailReader;
             string filePath = "./mails/" + string(tmpBuffer) + "_spool.txt";        //construct file path based on recipient
             
+            //prepare vector and send mail subjects to client
             vector<string> mails = mailReader.list(filePath);
+            sendVector(clientSocket, mails);
 
-            //send mails subjects to client
-            for(const string& subject : mails)
-            {
-                send(clientSocket, subject.c_str(), subject.length(), 0);
-            }
-            
             memset(tmpBuffer, 0, sizeof(tmpBuffer));                                // Clear buffer for next message
+        }
+
+        //incomplete
+        if(string(commandBuffer) == "READ")
+        {
+            //prompt client for recipient username
+            message = "Enter a recipient to read mails for: ";
+            send(clientSocket, message.c_str(), message.length(), 0);
+
+            //receive recipient username from client
+            char tmpBuffer[1024] = {0};
+            recv(clientSocket, tmpBuffer, sizeof(tmpBuffer), 0);
+
+            //start reading mails from spool file
+            MailReader mailReader;
+            string filePath = "./mails/" + string(tmpBuffer) + "_spool.txt";        //construct file path based on recipient
+            
+            //prepare vector and send mail subjects to client
+            vector<string> mails = mailReader.list(filePath);
+            sendVector(clientSocket, mails);
+
+            memset(tmpBuffer, 0, sizeof(tmpBuffer));                                // Clear buffer for next message
+        }
+
+        if(string(commandBuffer) == "DELETE"){
+            cout << "In development.." << endl;
         }
 
         if (string(commandBuffer) == "QUIT")

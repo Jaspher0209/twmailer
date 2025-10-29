@@ -10,26 +10,25 @@ HIGH PRIORITY:
     @Server soll nach login ausgeben, das client sich ausgeloggt hat
 - [send() und recv() kennenlernen]
     @nicht zu viel theorie
+-[READ]
+    
+-[DELETE]
 
-- [LIST]
-    @Client sendet "LIST" (✓)
-    @Server reagiert (✓)
-    @Server bittet um Usernamen (✓)
-    @Client gibt Usernamen ein (✓)
-    @Server sucht in inbox nach Nachrichten im Spool mit genannten Username (recipient)
-    @Speichert und gibt diese wieder dem Client zurück (BREAK IT DOWN IN SMALLER PROBLEMS)
-        @@
-        @@
-        @@
 
 MEDIUM PRIORITY:
 - [Exceptions (try/catch) einsetzen statt if/else] 
 - [Email nachricht, die übergeben wird vielleicht Format verbessern] 
 - [Lerne etwas mehr über Strings]
+- [Refactor]
+    @spoolReader soll nicht absolut nur für LISt gedacht sein
+    @Überlege, dass du spoolReader so gestaltest, dass er auch für READ und DELETE genutzt werden kann
+    @mail_spoolReader.hpp Zeile 35 --> if(subject) woanders, vielleicht in eigene Funktion auslagern (LIST, READ, DELETE)
 
 LOW PRIORITY:
 - [Unterschied inet_addr() und inet_aton() kennenlernen] 
 - [std::string ist nicht gleich C-Style string --> c_str() Funktion] 
+- [Mehr über Vektoren lernen] 
+- [Mehr über File I/O lernen]
 - [ ]
 
 COMPLETED:
@@ -38,9 +37,25 @@ COMPLETED:
 ✓ übergebe eine ip und port als argument in commandline (client)
 ✓ client kann eine email schreiben und sie an server schicken
 
+✓ [LIST]
+    @Client sendet "LIST" (✓)
+    @Server reagiert (✓)
+    @Server bittet um Usernamen (✓)
+    @Client gibt Usernamen ein (✓)
+    @Server sucht in inbox nach Nachrichten im Spool mit genannten Username (recipient) (✓)
+    @Speichert und gibt diese wieder dem Client zurück (BREAK IT DOWN IN SMALLER PROBLEMS) (✓)
+        @@Packe alle mails in die  Vektoren (eventuell nur die subjects)
+        @@sende sie über Socket
+        @@zuerst sende über socket die vector size
+        @@client erhält vector size
+        @@sende dann vector inhalte
+        @@client speichert inhalte
+        @@kreiere dann ein vector in client, der subjects enthält
+    @client gibt durch iteration subjects aus vektor aus (✓)
+
 Notes:
 ------
 - 
 - 
 
-Last updated: 2025-10-27
+Last updated: 2025-10-29
