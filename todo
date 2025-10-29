@@ -1,0 +1,46 @@
+TODO List - Project: twmailer basic
+=====================
+
+HIGH PRIORITY:
+
+- [QUIT] 
+    @client logging out (✓)
+    @Server soll nach QUIT Nachricht den durchführen 
+    @Server soll aber prozess nicht beenden und weiter listen() bzw. auf Client anmeldung warten (✓)
+    @Server soll nach login ausgeben, das client sich ausgeloggt hat
+- [send() und recv() kennenlernen]
+    @nicht zu viel theorie
+
+- [LIST]
+    @Client sendet "LIST" (✓)
+    @Server reagiert (✓)
+    @Server bittet um Usernamen (✓)
+    @Client gibt Usernamen ein (✓)
+    @Server sucht in inbox nach Nachrichten im Spool mit genannten Username (recipient)
+    @Speichert und gibt diese wieder dem Client zurück (BREAK IT DOWN IN SMALLER PROBLEMS)
+        @@
+        @@
+        @@
+
+MEDIUM PRIORITY:
+- [Exceptions (try/catch) einsetzen statt if/else] 
+- [Email nachricht, die übergeben wird vielleicht Format verbessern] 
+- [Lerne etwas mehr über Strings]
+
+LOW PRIORITY:
+- [Unterschied inet_addr() und inet_aton() kennenlernen] 
+- [std::string ist nicht gleich C-Style string --> c_str() Funktion] 
+- [ ]
+
+COMPLETED:
+✓ Sockets im Server und Client erstellt
+✓ übergebe ein port als argument in commandline (server)
+✓ übergebe eine ip und port als argument in commandline (client)
+✓ client kann eine email schreiben und sie an server schicken
+
+Notes:
+------
+- 
+- 
+
+Last updated: 2025-10-27

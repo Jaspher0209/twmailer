@@ -1,0 +1,24 @@
+FROM: user1
+TO: user2
+SUBJECT: test1
+-MESSAGE-
+test message
+---
+FROM: user1
+TO: user2
+SUBJECT: test2
+-MESSAGE-
+test message
+---
+FROM: user1
+TO: user2
+SUBJECT: test3
+-MESSAGE-
+test message
+---
+FROM: user1
+TO: user2
+SUBJECT: test4
+-MESSAGE-
+test message
+---
