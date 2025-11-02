@@ -10,18 +10,7 @@ HIGH PRIORITY:
     @Server soll nach login ausgeben, das client sich ausgeloggt hat
 - [send() und recv() kennenlernen]
     @nicht zu viel theorie
--[READ]
-    @Client sendet "READ" 
-    @Server reagiert
-    @Server bittet um Usernamen
-    @Client gibt Usernamen ein (damit server weiß, in welcher inbox gesucht werden soll))
-    @Server bittet um Subject der Email (eher eine nmmer, damit eindeutiger)
-    @Client gibt nummer ein
-    @Server sucht in inbox nach Email mit genannten Subject
-        @@genau wie in LIST, aber nur eine Email speichert server diesen in einem vector<string>
-    @Server sendet die Email an Client
-    @Client empfängt die nachricht (daten aus einem vektor<string>)
-    @Nimm eingegebener nummer und gib die Email aus (iteration über den vektor<string> und einen inhalt aus: cout << vectorsubjects.at(1);  // mit Sicherheitsprüfung (wirft Ausnahme))
+
     
 -[DELETE]
 
@@ -63,6 +52,19 @@ COMPLETED:
         @@client speichert inhalte
         @@kreiere dann ein vector in client, der subjects enthält
     @client gibt durch iteration subjects aus vektor aus (✓)
+
+✓ [READ]
+    @Client sendet "READ" (✓)
+    @Server reagiert (✓)
+    @Server bittet um Usernamen (✓)
+    @Client gibt Usernamen ein (damit server weiß, in welcher inbox gesucht werden soll) (✓)
+    @Server bittet um Subject der Email (eher eine nmmer, damit eindeutiger) (✓)
+    @Client gibt nummer ein (✓)
+    @Server sucht in inbox nach Email mit genannten Subject (✓)
+        @@genau wie in LIST, aber nur eine Email speichert server diesen in einem vector<string>
+    @Server sendet die Email an Client (✓)
+    @Client empfängt die nachricht (daten aus einem vektor<string>)!!! >> wurde geändert, sodass server nur inhalt der email sendet (✓)
+    @Nimm eingegebener nummer und gib die Email aus (iteration über den vektor<string> und einen inhalt aus: cout << vectorsubjects.at(1);  // mit Sicherheitsprüfung (wirft Ausnahme)) (x) >> wurde geändert, sodass server nur inhalt der email sendet (✓)
 
 Notes:
 ------

@@ -37,7 +37,7 @@ int main(int argc, char *argv[])
         string message;
 
         // sending command to server
-        cout << "<Client>: ";
+        cout << "[Client]: ";
         getline(cin, message);
         send(clientSocketFD, message.c_str(), message.length(), 0);
 
@@ -58,45 +58,72 @@ int main(int argc, char *argv[])
             string username;
             //receive prompt from server
             recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);               //receive server response            
-            cout << "Server response: " << serverBuffer << endl;
+            cout << "[Server response]: " << serverBuffer;
+            memset(serverBuffer, 0, sizeof(serverBuffer));
 
             //enter username to list mails for
             getline(cin, username);
-            send(clientSocketFD, username.c_str(), username.length(), 0); 
-            
+            send(clientSocketFD, username.c_str(), username.length(), 0);
+
+            //manage error handling by input validation
             vector<string> mailSubjects = recvVector(clientSocketFD);
             int mailCount = mailSubjects.size();
-            cout << "Mails for " << username << " (You have " << mailCount << " mails):" << endl;
-            
+            cout << "Mails for <" << username << "> (You have " << mailCount << " mails):" << endl;
+                
             int counter = 0;
             for(auto& subject : mailSubjects){
-                cout << "(" << counter+1 << ") " << subject << "\n\n";
+                cout << "(" << counter+1 << ") " << subject << "\n";
                 counter++;
             }
-            //receive mail subjects from server
-            //todo: handle multiple subjects properly (receiving a vector of strings)
+
             memset(serverBuffer, 0, sizeof(serverBuffer));
         }
 
-        //incomplete
+        //complete
         if(message == "READ")
         {
+            string response;
             string username;
+            string subjectIndex;
+
             //receive prompt from server
-            recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);               //receive server response            
-            cout << "Server response: " << serverBuffer << endl;
+            recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);                           
+            cout << "[Server response]: " << serverBuffer;
+            memset(serverBuffer, 0, sizeof(serverBuffer));
 
             //enter username to read mails for
             getline(cin, username);
-            send(clientSocketFD, username.c_str(), username.length(), 0); 
-
-            //receive mail contents from server
-            vector<string> mailContents = recvVector(clientSocketFD);
+            send(clientSocketFD, username.c_str(), username.length(), 0);           
             
-            cout << "Message nummer eingeben:" ;
-            int msgNum;
-            cin >> msgNum;
-            cout << "Mail Content:\n" << mailContents[msgNum - 1] << endl;
+            //receive prompt from server
+            recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);
+            response = string(serverBuffer);
+
+            if(response == "ERR"){
+                cout << "[Server response]: " << serverBuffer << endl;
+                memset(serverBuffer, 0, sizeof(serverBuffer));
+                continue;
+            }
+            
+            cout << "[Server response]: " << serverBuffer;
+            memset(serverBuffer, 0, sizeof(serverBuffer));
+
+            //enter subject index to read
+            getline(cin, subjectIndex);
+            send(clientSocketFD, subjectIndex.c_str(), subjectIndex.length(), 0);
+            
+            //receive mail content from server
+            recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);
+            response = string(serverBuffer);
+
+            if(response == "ERR"){
+                cout << "[Server response]: " << serverBuffer << endl;
+                memset(serverBuffer, 0, sizeof(serverBuffer));
+                continue;
+            }
+
+            //print the chosen mail content
+            cout << "\t==========Message Content==========\n" << serverBuffer << endl;
             memset(serverBuffer, 0, sizeof(serverBuffer));
         }
 

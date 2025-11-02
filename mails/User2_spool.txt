@@ -2,11 +2,23 @@ FROM: User1
 TO: User2
 SUBJECT: Test2
 -MESSAGE-
-Test MEssage
+Hello
+This 
+is one of a test message!
+Best regards
 ---
 FROM: Jaspher
 TO: User2
 SUBJECT: Lol
 -MESSAGE-
-Test
+Das ist eine Test Nachricht
+Whuss gooddd buddy
+---
+FROM: User1
+TO: User2
+SUBJECT: TW Mailer
+-MESSAGE-
+This one is your test
+Best regards,
+User1
 ---

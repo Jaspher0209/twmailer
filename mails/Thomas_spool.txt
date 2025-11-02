@@ -1,0 +1,13 @@
+FROM: Jaspher
+TO: Thomas
+SUBJECT: Rezept
+-MESSAGE-
+Servus Thomas,
+ich bitte dich um das Kochrezept deines Spaghettis!
+Es war oarg gut!
+Ich danke dir im Voraus!
+
+Mit besten Grüssen,
+
+Jaspher!
+---

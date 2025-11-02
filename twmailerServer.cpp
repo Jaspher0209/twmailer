@@ -1,4 +1,7 @@
 #include <iostream>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
 #include "serverSocket.hpp"
 #include "mail_send.hpp"
 #include "mail_spoolAppender.hpp"
@@ -33,20 +36,30 @@ int main(int argc, char *argv[])
 
     cout << "\nServer listening on port: " << port << "\nWaiting for connections..." << endl;
 
-    // accept a client connection
-    int clientSocket = serverSocket.acceptConnection();
+    // accept client connections in a loop
+    while(true) {
+        int clientSocket = serverSocket.acceptConnection();
 
-    if (clientSocket == -1)
-    {
-        return -1;
-    }
+        if (clientSocket == -1)
+        {
+            continue;  // try accepting the next connection
+        }
 
-    //----Block to receive data from client----
-    cout << "Client connected." << endl;
-
-    // receive data
-    while (true)
-    {
+        pid_t pid = fork();
+        
+        if (pid < 0) {
+            cerr << "Fork failed" << endl;
+            close(clientSocket);
+            continue;
+        }
+        
+        if (pid == 0) {  // child process
+            serverSocket.~ServerSocket();  // close the listening socket in child
+            cout << "New client connected. Child process " << getpid() << " handling client." << endl;
+            
+            // receive data
+            while (true)
+            {
         string message;
         char commandBuffer[1024] = {0};
 
@@ -57,7 +70,7 @@ int main(int argc, char *argv[])
         // Receive mail data and save to spool file
         if (string(commandBuffer) == "SEND")
         {
-            MailAppender fileHandler;                                                    // file handler object to save mails
+            MailAppender fileHandler;                                                   // file handler object to save mails
             char mailDataBuffer[1024] = {0};                                            // buffer to hold received mail data
 
             recv(clientSocket, mailDataBuffer, sizeof(mailDataBuffer), 0);              // receive mail data
@@ -76,7 +89,7 @@ int main(int argc, char *argv[])
                 send(clientSocket, message.c_str(), message.length(), 0);
             }
 
-            fileHandler.saveMailToFile(mailBuffer);                // save mail data to spool file
+            fileHandler.saveMailToFile(mailBuffer);                                     // save mail data to spool file
             memset(mailDataBuffer, 0, sizeof(mailDataBuffer));                          // clear buffer for next mail
         }
 
@@ -84,7 +97,7 @@ int main(int argc, char *argv[])
         if(string(commandBuffer) == "LIST")
         {
             //prompt client for recipient username
-            message = "Enter a recipient to fetch mails for: ";
+            message = "Enter a username: ";
             send(clientSocket, message.c_str(), message.length(), 0);
 
             //receive recipient username from client
@@ -95,33 +108,68 @@ int main(int argc, char *argv[])
             MailReader mailReader;
             string filePath = "./mails/" + string(tmpBuffer) + "_spool.txt";        //construct file path based on recipient
             
-            //prepare vector and send mail subjects to client
-            vector<string> mails = mailReader.list(filePath);
-            sendVector(clientSocket, mails);
+            //prepare vector and send mail subjects to client   || manage error handling by input validation
+            try{
+                vector<string> mails = mailReader.list(filePath);
+                sendVector(clientSocket, mails);
+            }catch(exception e){
+                message = "ERR: This user has no messages!\n";
+                send(clientSocket, message.c_str(), message.length(), 0);
+                cerr << "Error: User " << string(tmpBuffer) << " not found!" << endl;
+            }
 
             memset(tmpBuffer, 0, sizeof(tmpBuffer));                                // Clear buffer for next message
         }
 
-        //incomplete
+        //complete
         if(string(commandBuffer) == "READ")
         {
-            //prompt client for recipient username
-            message = "Enter a recipient to read mails for: ";
-            send(clientSocket, message.c_str(), message.length(), 0);
-
-            //receive recipient username from client
-            char tmpBuffer[1024] = {0};
-            recv(clientSocket, tmpBuffer, sizeof(tmpBuffer), 0);
-
-            //start reading mails from spool file
+            char username_Buf[1024] = {0};
+            char subjectBuffer[1024] = {0};
             MailReader mailReader;
-            string filePath = "./mails/" + string(tmpBuffer) + "_spool.txt";        //construct file path based on recipient
-            
-            //prepare vector and send mail subjects to client
-            vector<string> mails = mailReader.list(filePath);
-            sendVector(clientSocket, mails);
+            vector<string> mails;
+            int subjectIndex;
 
-            memset(tmpBuffer, 0, sizeof(tmpBuffer));                                // Clear buffer for next message
+            //ask and receive username from client
+            message = "Enter a recipient username: ";
+            send(clientSocket, message.c_str(), message.length(), 0);
+            recv(clientSocket, username_Buf, sizeof(username_Buf), 0);
+            string filePath = "./mails/" + string(username_Buf) + "_spool.txt";  
+
+            //prüfe ob username existiert
+            try
+            {
+                mails = mailReader.readMailContent(filePath);
+            }catch(exception e){
+                cerr << "Error reading mail content for user: " << string(username_Buf) << endl;
+                message = "ERR";
+                send(clientSocket, message.c_str(), message.length(), 0);
+                memset(username_Buf, 0, sizeof(username_Buf));
+                memset(subjectBuffer, 0, sizeof(subjectBuffer));
+                continue;
+            }
+            
+            //ask and receive subject number from client
+            message = "Enter subject number: ";
+            send(clientSocket, message.c_str(), message.length(), 0);
+            recv(clientSocket, subjectBuffer, sizeof(subjectBuffer), 0);
+            subjectIndex = stoi(string(subjectBuffer)) - 1;                             //convert to int
+
+            //prüfe ob nachrichten exitieren
+            try{
+                string mailContent = mails.at(subjectIndex);               
+                send(clientSocket, mailContent.c_str(), mailContent.length(), 0);
+            }catch(exception e){
+                cerr << "Error reading mail content for at: " << subjectIndex << endl;
+                message = "ERR";
+                send(clientSocket, message.c_str(), message.length(), 0);
+                memset(username_Buf, 0, sizeof(username_Buf));
+                memset(subjectBuffer, 0, sizeof(subjectBuffer));
+                continue;
+            }
+
+            memset(username_Buf, 0, sizeof(username_Buf));
+            memset(subjectBuffer, 0, sizeof(subjectBuffer));
         }
 
         if(string(commandBuffer) == "DELETE"){
@@ -134,7 +182,14 @@ int main(int argc, char *argv[])
             break;
         }
 
-        memset(commandBuffer, 0, sizeof(commandBuffer));                                // Clear buffer for next message
+                memset(commandBuffer, 0, sizeof(commandBuffer));                                // Clear buffer for next message
+            }
+            
+            close(clientSocket);
+            exit(0);  // end child process
+        } else {  // parent process
+            close(clientSocket);  // close the client socket in parent
+        }
     }
 
     serverSocket.~ServerSocket();

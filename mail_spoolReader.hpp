@@ -11,33 +11,81 @@
 
 using namespace std;
 
-class MailReader{
+class MailReader
+{
 public:
-    // Function to read mails from a spool file
-    vector<string> list(const string &filepath) {
-        vector<string> subjects = {};        
-        
-        //open spool file for reading
+    // Function to return vector full of subjects
+    vector<string> list(const string &filepath)
+    {
+        vector<string> subjects = {};
+
+        // open spool file for reading
         ifstream inFile(filepath);
-        if (!inFile.is_open()) {
+        if (!inFile.is_open())
+        {
             cerr << "Error opening file: " << filepath << endl;
             throw runtime_error("File open error");
         }
 
-        //read mails and extract subjects into vector
+        // read mails and extract subjects into vector
         string line;
-        while (getline(inFile, line)) {
-            if(line.empty()) {
+        while (getline(inFile, line))
+        {
+            if (line.empty())
+            {
                 break;
             }
-            if(line.rfind("SUBJECT: ", 0) == 0) {           // Check if line starts with "Subject: "
-                string subject = line.substr(9);            // Extract subject text
-                subjects.push_back(subject);                // Add subject to vector
+            if (line.rfind("SUBJECT: ", 0) == 0)
+            {                                    // Check if line starts with "Subject: "
+                string subject = line.substr(9); // Extract subject text
+                subjects.push_back(subject);     // Add subject to vector
+            }
+        }
+
+        inFile.close();  // close file
+        return subjects; // return vector of subjects
+    }
+
+    // Function to return vector full of mail contents
+    vector<string> readMailContent(const string &filepath)
+    {
+        vector<string> messages = {};
+
+        ifstream inFile(filepath);
+        if (!inFile.is_open())
+        {
+            cerr << "Error opening file: " << filepath << endl;
+            throw runtime_error("File open error");
+        }
+
+        string line;
+        string mailLine;
+        string content;                         //save mail content
+
+        while (getline(inFile, line))
+        {
+            if (line.empty())
+            {
+                break;
+            }
+
+            if(line.find("-MESSAGE-") == 0)
+            {
+                while(getline(inFile, mailLine))
+                {
+                    if(mailLine == "---")             //end of mail
+                    {
+                        messages.push_back(content);  //save mail content to vector
+                        content = "";                 //clear content for next mail
+                        break;
+                    }
+                    content += mailLine + "\n";      //append line to content
+                }
             }
         }
         
-        inFile.close();                                     //close file
-        return subjects;                                    //return vector of subjects
+        inFile.close();
+        return messages;
     }
 };
 #endif // MAIL_SPOOLREADER_HPP
