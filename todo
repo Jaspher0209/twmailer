@@ -3,16 +3,16 @@ TODO List - Project: twmailer basic
 
 HIGH PRIORITY:
 
-- [QUIT] 
-    @client logging out (✓)
-    @Server soll nach QUIT Nachricht den durchführen 
-    @Server soll aber prozess nicht beenden und weiter listen() bzw. auf Client anmeldung warten (✓)
-    @Server soll nach login ausgeben, das client sich ausgeloggt hat
+
 - [send() und recv() kennenlernen]
     @nicht zu viel theorie
 
     
--[DELETE]
+-[DELETE] 
+    @client sendet DELETE
+    @server erhält commandline
+    @genau wie in READ: erhalte usernamen und message number
+    @server reagiert und sucht ordner/spoolfile nach user und message number
 
 
 MEDIUM PRIORITY:
@@ -36,6 +36,13 @@ COMPLETED:
 ✓ übergebe ein port als argument in commandline (server)
 ✓ übergebe eine ip und port als argument in commandline (client)
 ✓ client kann eine email schreiben und sie an server schicken
+✓ parallelisiert -> mehrere User können gleichzeitig mit server kommunizieren
+
+✓ [QUIT] 
+    @client logging out (✓)
+    @Server soll nach QUIT Nachricht den durchführen (✓)
+    @Server soll aber prozess nicht beenden und weiter listen() bzw. auf Client anmeldung warten (✓)
+    @Server soll nach logout ausgeben, das client sich ausgeloggt hat (✓)
 
 ✓ [LIST]
     @Client sendet "LIST" (✓)
@@ -71,4 +78,4 @@ Notes:
 - 
 - 
 
-Last updated: 2025-10-29
+Last updated: 2025-11-02

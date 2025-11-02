@@ -1,0 +1,6 @@
+FROM: Jaspher
+TO: User3
+SUBJECT: TEST
+-MESSAGE-
+New Directory!
+---

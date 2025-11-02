@@ -12,7 +12,7 @@ using namespace std;
 class MailAppender {
 public:
     //function to save mail data to a file
-    bool saveMailToFile(const string& mailData) {
+    bool saveMailToFile(const string& mailData, string spoolDirectoryName) {
         istringstream stream(mailData);
         string filename;
         string recipient;
@@ -26,7 +26,7 @@ public:
             }
         }
         
-        filename = "./mails/" + recipient + "_spool.txt";           //construct filename based on recipient
+        filename = "./" + spoolDirectoryName + "/" + recipient + "_spool.txt";           //construct filename based on recipient
 
         ofstream outFile(filename, ios::app);                       //open file in append mode
         if (!outFile.is_open()) {

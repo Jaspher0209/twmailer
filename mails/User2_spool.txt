@@ -22,3 +22,9 @@ This one is your test
 Best regards,
 User1
 ---
+FROM: Jaspher
+TO: User2
+SUBJECT: TEST TEST TEST
+-MESSAGE-
+TEST TEST 123
+---

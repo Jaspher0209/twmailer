@@ -1,0 +1,12 @@
+FROM: Jaspher
+TO: John
+SUBJECT: Test Subject: John
+-MESSAGE-
+Das hier ist ein Test
+---
+FROM: Jaspher
+TO: John
+SUBJECT: Test 2 an John
+-MESSAGE-
+Nur so ein Test!
+---
