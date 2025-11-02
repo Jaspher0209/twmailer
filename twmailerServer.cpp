@@ -8,6 +8,7 @@
 #include "mail_spoolAppender.hpp"
 #include "mail_spoolReader.hpp"
 #include "mail_list.hpp"
+#include "mail_delete.hpp"
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -140,7 +141,7 @@ int main(int argc, char *argv[])
                     memset(tmpBuffer, 0, sizeof(tmpBuffer)); // Clear buffer for next message
                 }
 
-                // complete
+                //READ Messages
                 if (string(commandBuffer) == "READ")
                 {
                     char username_Buf[1024] = {0};
@@ -196,12 +197,45 @@ int main(int argc, char *argv[])
                     memset(subjectBuffer, 0, sizeof(subjectBuffer));
                 }
 
+                
+                //delete Messages
                 if (string(commandBuffer) == "DELETE")
                 {
+                    char username_Buf[1024] = {0};
+                    char subjectBuffer[1024] = {0};
+                    MailReader mailReader;
+                    vector<string> mails;
+                    int subjectIndex;
+
+                    // ask and receive username from clientS
+                    message = "Enter a recipient username: ";
+                    send(clientSocket, message.c_str(), message.length(), 0);
+                    recv(clientSocket, username_Buf, sizeof(username_Buf), 0);
+                    string filePath = "./" + string(spoolDirectoryName) +  "/" + string(username_Buf) + "_spool.txt";
+                   
+                    // ask and receive subject number from client
+                    message = "Enter subject number: ";
+                    send(clientSocket, message.c_str(), message.length(), 0);
+                    recv(clientSocket, subjectBuffer, sizeof(subjectBuffer), 0);
                     
-                    cout << "In development.." << endl;
+                    //incase if user sends something else then numbers
+                    subjectIndex = stoi(string(subjectBuffer)) - 1; // convert to int                  
+                    mails = mailReader.getMessages(filePath);
+                    
+                    //response
+                    if(!updateMessagesInSpool(mails, filePath, subjectIndex)){
+                        message = "ERR";
+                        send(clientSocket, message.c_str(), message.length(), 0);
+                    }else {
+                        message = "OK";
+                        send(clientSocket, message.c_str(), message.length(), 0);
+                    }
+
+                    memset(username_Buf, 0, sizeof(username_Buf));
+                    memset(subjectBuffer, 0, sizeof(subjectBuffer));
                 }
 
+                // quitting client
                 if (string(commandBuffer) == "QUIT")
                 {
                     cout << "Client (" << getpid() << "): left the server." << endl;

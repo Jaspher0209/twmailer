@@ -53,6 +53,7 @@ int main(int argc, char *argv[])
             memset(serverBuffer, 0, sizeof(serverBuffer));
         }
 
+        //List all messages
         if(message == "LIST")
         {        
             string username;
@@ -79,7 +80,7 @@ int main(int argc, char *argv[])
             memset(serverBuffer, 0, sizeof(serverBuffer));
         }
 
-        //complete
+        //READ Messages
         if(message == "READ")
         {
             string response;
@@ -99,6 +100,7 @@ int main(int argc, char *argv[])
             recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);
             response = string(serverBuffer);
 
+            //error handling
             if(response == "ERR"){
                 cout << "[Server response]: " << serverBuffer << endl;
                 memset(serverBuffer, 0, sizeof(serverBuffer));
@@ -116,6 +118,7 @@ int main(int argc, char *argv[])
             recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);
             response = string(serverBuffer);
 
+            //error handling
             if(response == "ERR"){
                 cout << "[Server response]: " << serverBuffer << endl;
                 memset(serverBuffer, 0, sizeof(serverBuffer));
@@ -127,10 +130,37 @@ int main(int argc, char *argv[])
             memset(serverBuffer, 0, sizeof(serverBuffer));
         }
 
+        //delete Messages
         if(message == "DELETE"){
-            cout << "In development.." << endl;
-        }
+            string response;
+            string username;
+            string subjectIndex;
 
+            //recv message from server
+            recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);                           
+            cout << "[Server response]: " << serverBuffer;
+            memset(serverBuffer, 0, sizeof(serverBuffer));
+            
+            //send username
+            getline(cin, username);
+            send(clientSocketFD, username.c_str(), username.length(), 0);
+            
+            //recv message from server
+            recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);
+            cout << "[Server response]: " << serverBuffer;
+            memset(serverBuffer, 0, sizeof(serverBuffer));
+
+            //send username
+            getline(cin, subjectIndex);
+            send(clientSocketFD, subjectIndex.c_str(), subjectIndex.length(), 0);
+
+            //recv message from server
+            recv(clientSocketFD, serverBuffer, sizeof(serverBuffer), 0);
+            cout << "[Server response]: " << serverBuffer << endl;
+            
+            memset(serverBuffer, 0, sizeof(serverBuffer));
+        }
+        
         // quitting client
         if (message == "QUIT")
         {

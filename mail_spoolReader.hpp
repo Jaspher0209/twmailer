@@ -60,7 +60,7 @@ public:
 
         string line;
         string mailLine;
-        string content;                         //save mail content
+        string content; // save mail content
 
         while (getline(inFile, line))
         {
@@ -69,23 +69,57 @@ public:
                 break;
             }
 
-            if(line.find("-MESSAGE-") == 0)
+            if (line.find("-MESSAGE-") == 0)
             {
-                while(getline(inFile, mailLine))
+                while (getline(inFile, mailLine))
                 {
-                    if(mailLine == "---")             //end of mail
+                    if (mailLine == "---") // end of mail
                     {
-                        messages.push_back(content);  //save mail content to vector
-                        content = "";                 //clear content for next mail
+                        messages.push_back(content); // save mail content to vector
+                        content = "";                // clear content for next mail
                         break;
                     }
-                    content += mailLine + "\n";      //append line to content
+                    content += mailLine + "\n"; // append line to content
                 }
             }
         }
-        
+
         inFile.close();
         return messages;
+    }
+
+    // Function to return vector full of mail data
+    vector<string> getMessages(const string &filepath)
+    {
+        vector<string> mails = {};
+
+        ifstream inFile(filepath);
+        if (!inFile.is_open())
+        {
+            cerr << "Error opening file: " << filepath << endl;
+            throw runtime_error("File open error");
+        }
+
+        string line;
+        string content; // save mail content
+
+        // receive all lines
+        while (getline(inFile, line))
+        {
+            if (line.empty())
+            {
+                break;
+            }
+
+            content += line + "\n"; // append line to content
+            if (line == "---")      // end of mail
+            {
+                mails.push_back(content); // save mail content to vector
+                content = "";             // clear content for next mail
+            }
+        }
+        inFile.close();
+        return mails;
     }
 };
 #endif // MAIL_SPOOLREADER_HPP
