@@ -13,12 +13,13 @@ using namespace std;
 // update spool file
 bool updateMessagesInSpool(vector<string> mails, string filepath, int index)
 {
-
     MailAppender spoolFileUpdater;
+
+    cout << mails.size() << endl;
 
     try
     {
-        if (index > mails.size())
+        if (index >= mails.size())
         {
             return false;
         }
