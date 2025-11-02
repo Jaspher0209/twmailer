@@ -4,3 +4,9 @@ SUBJECT: Test2
 -MESSAGE-
 Test MEssage
 ---
+FROM: Jaspher
+TO: User2
+SUBJECT: Lol
+-MESSAGE-
+Test
+---

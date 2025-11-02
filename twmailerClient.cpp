@@ -92,16 +92,11 @@ int main(int argc, char *argv[])
 
             //receive mail contents from server
             vector<string> mailContents = recvVector(clientSocketFD);
-            int mailCount = mailContents.size();
-            cout << "Mails for " << username << " (You have " << mailCount << " mails):" << endl;
             
-            int counter = 0;
-            for(auto& content : mailContents){
-                cout << "----- Mail (" << counter+1 << ") -----\n";
-                cout << content << "\n";
-                cout << "---------------------\n\n";
-                counter++;
-            }
+            cout << "Message nummer eingeben:" ;
+            int msgNum;
+            cin >> msgNum;
+            cout << "Mail Content:\n" << mailContents[msgNum - 1] << endl;
             memset(serverBuffer, 0, sizeof(serverBuffer));
         }
 

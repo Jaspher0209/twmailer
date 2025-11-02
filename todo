@@ -11,6 +11,17 @@ HIGH PRIORITY:
 - [send() und recv() kennenlernen]
     @nicht zu viel theorie
 -[READ]
+    @Client sendet "READ" 
+    @Server reagiert
+    @Server bittet um Usernamen
+    @Client gibt Usernamen ein (damit server weiß, in welcher inbox gesucht werden soll))
+    @Server bittet um Subject der Email (eher eine nmmer, damit eindeutiger)
+    @Client gibt nummer ein
+    @Server sucht in inbox nach Email mit genannten Subject
+        @@genau wie in LIST, aber nur eine Email speichert server diesen in einem vector<string>
+    @Server sendet die Email an Client
+    @Client empfängt die nachricht (daten aus einem vektor<string>)
+    @Nimm eingegebener nummer und gib die Email aus (iteration über den vektor<string> und einen inhalt aus: cout << vectorsubjects.at(1);  // mit Sicherheitsprüfung (wirft Ausnahme))
     
 -[DELETE]
 
