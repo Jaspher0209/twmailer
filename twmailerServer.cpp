@@ -2,6 +2,7 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <signal.h>
 #include <filesystem>
 #include "serverSocket.hpp"
 #include "mail_send.hpp"
@@ -52,6 +53,9 @@ int main(int argc, char *argv[])
 
     cout << "\nServer listening on port: " << port << "\nWaiting for connections..." << endl;
 
+    // Reap child processes to avoid zombies when clients disconnect
+    signal(SIGCHLD, [](int){ while (waitpid(-1, nullptr, WNOHANG) > 0) {} });
+
     // accept client connections in a loop
     while (true)
     {
@@ -89,8 +93,14 @@ int main(int argc, char *argv[])
                 string message;
                 char commandBuffer[1024] = {0};
 
-                // Receive command from client
-                recv(clientSocket, commandBuffer, sizeof(commandBuffer), 0);
+                // Receive command from client and check for disconnect (error handling in case if client disconnects unexpectedly and keep server running)
+                ssize_t rlen = recv(clientSocket, commandBuffer, sizeof(commandBuffer) - 1, 0);
+                if (rlen <= 0) {
+                    cout << "Client (" << getpid() << ") disconnected (recv returned " << rlen << "). Closing child." << endl;
+                    close(clientSocket);
+                    exit(0);
+                }
+                commandBuffer[rlen] = '\0';
                 cout << "Client (" << getpid() << "): " << commandBuffer << endl;
 
                 //LOGIN the user (WORKS AND RESPONSES)

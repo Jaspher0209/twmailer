@@ -8,29 +8,32 @@ FROM: if24b110
 TO: Haru
 SUBJECT: Test Betreff
 -MESSAGE-
-Ich
-Liebe
-Dich
-Harukaaa
-<3 2
+t
+te
+tes
+test
+12345
+1
 ---
 FROM: if24b110
 TO: Haru
 SUBJECT: Test Betreff
 -MESSAGE-
-Ich
-Liebe
-Dich
-Harukaaa
-<3 3
+t
+te
+tes
+test
+12345
+2
 ---
 FROM: if24b110
 TO: Haru
 SUBJECT: Test Betreff
 -MESSAGE-
-Ich
-Liebe
-Dich
-Harukaaa
-<3 4
+t
+te
+tes
+test
+12345
+3
 ---

@@ -1,0 +1,7 @@
+FROM: if24b110
+TO: fg
+SUBJECT: df
+-MESSAGE-
+df
+fe
+---
