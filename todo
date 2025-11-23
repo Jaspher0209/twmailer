@@ -79,3 +79,86 @@ Notes:
 - 
 
 Last updated: 2025-11-02
+
+
+
+
+TODO List - Project: twmailer PRO
+=====================
+
+HIGH PRIORITY:
+
+
+- [send() und recv() kennenlernen]
+    @nicht zu viel theorie
+
+    
+-[DELETE] 
+    @client sendet DELETE
+    @server erhält commandline
+    @genau wie in READ: erhalte usernamen und message number
+    @server reagiert und sucht ordner/spoolfile nach user und message number
+
+
+MEDIUM PRIORITY:
+- [Exceptions (try/catch) einsetzen statt if/else] 
+- [Email nachricht, die übergeben wird vielleicht Format verbessern] 
+- [Lerne etwas mehr über Strings]
+- [Refactor]
+    @spoolReader soll nicht absolut nur für LISt gedacht sein
+    @Überlege, dass du spoolReader so gestaltest, dass er auch für READ und DELETE genutzt werden kann
+    @mail_spoolReader.hpp Zeile 35 --> if(subject) woanders, vielleicht in eigene Funktion auslagern (LIST, READ, DELETE)
+
+LOW PRIORITY:
+- [Unterschied inet_addr() und inet_aton() kennenlernen] 
+- [std::string ist nicht gleich C-Style string --> c_str() Funktion] 
+- [Mehr über Vektoren lernen] 
+- [Mehr über File I/O lernen]
+- [ ]
+
+COMPLETED:
+✓ Sockets im Server und Client erstellt
+✓ übergebe ein port als argument in commandline (server)
+✓ übergebe eine ip und port als argument in commandline (client)
+✓ client kann eine email schreiben und sie an server schicken
+✓ parallelisiert -> mehrere User können gleichzeitig mit server kommunizieren
+
+✓ [QUIT] 
+    @client logging out (✓)
+    @Server soll nach QUIT Nachricht den durchführen (✓)
+    @Server soll aber prozess nicht beenden und weiter listen() bzw. auf Client anmeldung warten (✓)
+    @Server soll nach logout ausgeben, das client sich ausgeloggt hat (✓)
+
+✓ [LIST]
+    @Client sendet "LIST" (✓)
+    @Server reagiert (✓)
+    @Server bittet um Usernamen (✓)
+    @Client gibt Usernamen ein (✓)
+    @Server sucht in inbox nach Nachrichten im Spool mit genannten Username (recipient) (✓)
+    @Speichert und gibt diese wieder dem Client zurück (BREAK IT DOWN IN SMALLER PROBLEMS) (✓)
+        @@Packe alle mails in die  Vektoren (eventuell nur die subjects)
+        @@sende sie über Socket
+        @@zuerst sende über socket die vector size
+        @@client erhält vector size
+        @@sende dann vector inhalte
+        @@client speichert inhalte
+        @@kreiere dann ein vector in client, der subjects enthält
+    @client gibt durch iteration subjects aus vektor aus (✓)
+
+✓ [READ]
+    @Client sendet "READ" (✓)
+    @Server reagiert (✓)
+    @Server bittet um Usernamen (✓)
+    @Client gibt Usernamen ein (damit server weiß, in welcher inbox gesucht werden soll) (✓)
+    @Server bittet um Subject der Email (eher eine nmmer, damit eindeutiger) (✓)
+    @Client gibt nummer ein (✓)
+    @Server sucht in inbox nach Email mit genannten Subject (✓)
+        @@genau wie in LIST, aber nur eine Email speichert server diesen in einem vector<string>
+    @Server sendet die Email an Client (✓)
+    @Client empfängt die nachricht (daten aus einem vektor<string>)!!! >> wurde geändert, sodass server nur inhalt der email sendet (✓)
+    @Nimm eingegebener nummer und gib die Email aus (iteration über den vektor<string> und einen inhalt aus: cout << vectorsubjects.at(1);  // mit Sicherheitsprüfung (wirft Ausnahme)) (x) >> wurde geändert, sodass server nur inhalt der email sendet (✓)
+
+Notes:
+------
+- 
+- 

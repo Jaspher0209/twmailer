@@ -118,6 +118,15 @@ public:
                 content = "";             // clear content for next mail
             }
         }
+
+        // debug print mails
+        /*
+        for(const auto& mail : mails) {
+            cout << mail << endl;
+            cout << "------------------" << endl;
+        }
+        */
+       
         inFile.close();
         return mails;
     }

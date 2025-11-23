@@ -9,15 +9,16 @@
 #include "mail_spoolReader.hpp"
 #include "mail_list.hpp"
 #include "mail_delete.hpp"
+#include "ldap_auth.hpp"
 
 using namespace std;
 namespace fs = std::filesystem;
 
 int main(int argc, char *argv[])
 {
-    if (argc < 1)
+    if (argc < 3)
     {
-        cerr << "Usage: " << argv[0] << endl;
+        cerr << "Usage: " << argv[0] << " <port> <spoolDirectory>" << endl;
         return -1;
     }
 
@@ -26,9 +27,11 @@ int main(int argc, char *argv[])
     fs::path spoolDirectoryName = argv[2];
 
     // Check if directory exists, if not create one
-    if (!fs::exists(spoolDirectoryName)) {
+    if (!fs::exists(spoolDirectoryName))
+    {
         std::cout << "Directory does not exist, creating...\n";
-        if (!fs::create_directories(spoolDirectoryName)) {
+        if (!fs::create_directories(spoolDirectoryName))
+        {
             std::cerr << "Error: Could not create directory!\n";
             return 1;
         }
@@ -59,7 +62,7 @@ int main(int argc, char *argv[])
             continue; // try accepting the next connection
         }
 
-        //start here with fork()
+        // ----------------------------------   start here with fork()   ----------------------------------
         pid_t pid = fork();
 
         if (pid < 0)
@@ -69,9 +72,15 @@ int main(int argc, char *argv[])
             continue;
         }
 
+        // child process
         if (pid == 0)
-        {                                                                   // child process
-            serverSocket.~ServerSocket();                                   // close the listening socket in child
+        {
+            // login variables for ldap
+            bool isAuthenticated = false;
+            std::string currentUser = "";
+            int loginAttempts = 0;
+
+            serverSocket.~ServerSocket(); // close the listening socket in child
             cout << "New client connected. Child process " << getpid() << " handling client." << endl;
 
             // receive data
@@ -83,6 +92,55 @@ int main(int argc, char *argv[])
                 // Receive command from client
                 recv(clientSocket, commandBuffer, sizeof(commandBuffer), 0);
                 cout << "Client (" << getpid() << "): " << commandBuffer << endl;
+
+                //LOGIN the user (WORKS AND RESPONSES)
+                if (string(commandBuffer) == "LOGIN")
+                {
+                    char userBuf[1024] = {0};
+                    char passBuf[1024] = {0};
+
+                    // username
+                    recv(clientSocket, userBuf, sizeof(userBuf), 0);
+
+                    // password
+                    recv(clientSocket, passBuf, sizeof(passBuf), 0);
+
+                    std::string username = userBuf;
+                    std::string password = passBuf;
+
+                    if (ldapAuthenticate(username, password))
+                    {
+                        isAuthenticated = true;
+                        currentUser = username;
+                        std::string ok = "OK\n";
+                        send(clientSocket, ok.c_str(), ok.length(), 0);
+                    }
+                    else
+                    {
+                        loginAttempts++;
+
+                        if (loginAttempts >= 3)
+                        {
+                            std::string err = "ERR (Login attempt limit reached...)\n";
+                            send(clientSocket, err.c_str(), err.length(), 0);
+                            close(clientSocket);
+                            exit(0);
+                        }
+
+                        std::string err = "ERR (Login failed...)\n";
+                        send(clientSocket, err.c_str(), err.length(), 0);
+                    }
+
+                    continue;
+                }
+
+
+                //if user is not logged in, skip everything below
+                if (!isAuthenticated) {
+                    std::string err = "ERR\n";
+                    send(clientSocket, err.c_str(), err.length(), 0);
+                    continue;
+                }
 
                 // Receive mail data and save to spool file
                 if (string(commandBuffer) == "SEND")
@@ -106,8 +164,8 @@ int main(int argc, char *argv[])
                         send(clientSocket, message.c_str(), message.length(), 0);
                     }
 
-                    fileHandler.saveMailToFile(mailBuffer, spoolDirectoryName);            // save mail data to spool file
-                    memset(mailDataBuffer, 0, sizeof(mailDataBuffer)); // clear buffer for next mail
+                    fileHandler.saveMailToFile(mailBuffer, spoolDirectoryName); // save mail data to spool file
+                    memset(mailDataBuffer, 0, sizeof(mailDataBuffer));          // clear buffer for next mail
                 }
 
                 // List mails for a recipient
@@ -123,12 +181,17 @@ int main(int argc, char *argv[])
 
                     // start reading mails from spool file
                     MailReader mailReader;
-                    string filePath = "./" + string(spoolDirectoryName) +  "/" + string(tmpBuffer) + "_spool.txt"; // construct file path based on recipient
+                    string filePath = "./" + string(spoolDirectoryName) + "/" + string(tmpBuffer) + "_spool.txt"; // construct file path based on recipient
 
                     // prepare vector and send mail subjects to client   || manage error handling by input validation
                     try
                     {
                         vector<string> mails = mailReader.list(filePath);
+                        /*
+                        if(mails.empty()) {
+                            throw runtime_error("No messages found");
+                        }
+                        */
                         sendVector(clientSocket, mails);
                     }
                     catch (exception e)
@@ -136,12 +199,14 @@ int main(int argc, char *argv[])
                         message = "ERR: This user has no messages!\n";
                         send(clientSocket, message.c_str(), message.length(), 0);
                         cerr << "Error: User " << string(tmpBuffer) << " not found!" << endl;
+                        memset(tmpBuffer, 0, sizeof(tmpBuffer)); // Clear buffer for next message
+                        continue;
                     }
 
                     memset(tmpBuffer, 0, sizeof(tmpBuffer)); // Clear buffer for next message
                 }
 
-                //READ Messages
+                // READ Messages
                 if (string(commandBuffer) == "READ")
                 {
                     char username_Buf[1024] = {0};
@@ -154,7 +219,8 @@ int main(int argc, char *argv[])
                     message = "Enter a recipient username: ";
                     send(clientSocket, message.c_str(), message.length(), 0);
                     recv(clientSocket, username_Buf, sizeof(username_Buf), 0);
-                    string filePath = "./" + string(spoolDirectoryName) +  "/" + string(username_Buf) + "_spool.txt";;
+                    string filePath = "./" + string(spoolDirectoryName) + "/" + string(username_Buf) + "_spool.txt";
+                    ;
 
                     // prüfe ob username existiert
                     try
@@ -197,8 +263,7 @@ int main(int argc, char *argv[])
                     memset(subjectBuffer, 0, sizeof(subjectBuffer));
                 }
 
-                
-                //delete Messages
+                // delete Messages
                 if (string(commandBuffer) == "DELETE")
                 {
                     char username_Buf[1024] = {0};
@@ -211,22 +276,25 @@ int main(int argc, char *argv[])
                     message = "Enter a recipient username: ";
                     send(clientSocket, message.c_str(), message.length(), 0);
                     recv(clientSocket, username_Buf, sizeof(username_Buf), 0);
-                    string filePath = "./" + string(spoolDirectoryName) +  "/" + string(username_Buf) + "_spool.txt";
-                   
+                    string filePath = "./" + string(spoolDirectoryName) + "/" + string(username_Buf) + "_spool.txt";
+
                     // ask and receive subject number from client
                     message = "Enter subject number: ";
                     send(clientSocket, message.c_str(), message.length(), 0);
                     recv(clientSocket, subjectBuffer, sizeof(subjectBuffer), 0);
-                    
-                    //incase if user sends something else then numbers
-                    subjectIndex = stoi(string(subjectBuffer)) - 1; // convert to int                  
+
+                    // incase if user sends something else then numbers
+                    subjectIndex = stoi(string(subjectBuffer)) - 1; // convert to int
                     mails = mailReader.getMessages(filePath);
-                    
-                    //response
-                    if(!updateMessagesInSpool(mails, filePath, subjectIndex)){
+
+                    // response
+                    if (!updateMessagesInSpool(mails, filePath, subjectIndex))
+                    {
                         message = "ERR";
                         send(clientSocket, message.c_str(), message.length(), 0);
-                    }else {
+                    }
+                    else
+                    {
                         message = "OK";
                         send(clientSocket, message.c_str(), message.length(), 0);
                     }
@@ -235,6 +303,7 @@ int main(int argc, char *argv[])
                     memset(subjectBuffer, 0, sizeof(subjectBuffer));
                 }
 
+                //----------------Think about a solution down here, because logged off client wouldnt also QUIT---------------------------------//
                 // quitting client
                 if (string(commandBuffer) == "QUIT")
                 {
@@ -249,8 +318,8 @@ int main(int argc, char *argv[])
             exit(0); // end child process
         }
         else
-        {                               // parent process
-            close(clientSocket);        // close the client socket in parent
+        {                        // parent process
+            close(clientSocket); // close the client socket in parent
         }
     }
 

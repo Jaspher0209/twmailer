@@ -28,20 +28,32 @@ std::vector<std::string> recvVector(int sock)
     recv(sock, &count, sizeof(count), 0);
 
     std::vector<std::string> vec;
-    vec.reserve(count);
 
-    for (size_t i = 0; i < count; ++i)
-    {
-        size_t len;
-        recv(sock, &len, sizeof(len), 0);
-
-        std::string str(len, '\0');
-        recv(sock, str.data(), len, 0);
-
-        vec.push_back(str);
+    /*
+    if(count == 0){
+        return vec;
     }
+    vec.reserve(count);
+    */
 
-    return vec;
+
+    try{
+        for (size_t i = 0; i < count; ++i)
+        {
+            size_t len;
+            recv(sock, &len, sizeof(len), 0);
+    
+            std::string str(len, '\0');
+            recv(sock, str.data(), len, 0);
+    
+            vec.push_back(str);
+        }
+    
+        return vec;
+    } catch(exception e){
+        cerr << "Error receiving vector from socket." << endl;
+        return {};
+    }
 }
 
 #endif // MAIL_LIST_HPP

@@ -19,14 +19,15 @@ struct Mail
 };
 
 // function to collect mail data from user and format it - CLIENT SIDE
-string sendMail()
+string sendMail(string currentUser)         //changed here!!
 {
     string mailData;  // formatted mail data to send
     struct Mail mail; // mail data structure
+    mail.sender = currentUser;
 
     // collect mail data from user
-    cout << "Enter sender username: ";
-    getline(cin, mail.sender);
+    //cout << "Enter sender username: ";
+    //getline(cin, mail.sender);
     cout << "Enter recipient username: ";
     getline(cin, mail.recipient);
     cout << "Enter subject: ";
